@@ -1,7 +1,7 @@
 import streamlit as st
 import requests
 
-BACKEND_URL = "http://127.0.0.1:8000/chat"
+BACKEND_URL = "https://accurate-perfection-production-682c.up.railway.app/"
 
 # Custom CSS for polished look with dark mode support
 st.markdown("""
