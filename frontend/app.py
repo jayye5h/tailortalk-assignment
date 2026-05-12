@@ -139,21 +139,33 @@ if user_input:
         # Prepare conversation history (excluding current message)
         history = st.session_state.messages[:-1] if len(st.session_state.messages) > 1 else []
         
-        response = requests.post(BACKEND_URL, json={
-            "message": user_input,
-            "history": history
-        })
-        data = response.json()
+        try:
+            response = requests.post(BACKEND_URL, json={
+                "message": user_input,
+                "history": history
+            }, timeout=30)
+            
+            if response.status_code != 200:
+                data = {"error": f"Server returned status code {response.status_code}"}
+            else:
+                data = response.json()
+        except requests.exceptions.RequestException as e:
+            data = {"error": f"Network error: {str(e)}"}
+        except ValueError as e:
+            data = {"error": f"Invalid response format: {str(e)}"}
 
     # Build assistant response
     if "error" in data:
         assistant_response = f"❌ **Oops!** Something went wrong:\n\n`{data['error']}`\n\nPlease try again or check your query."
+    elif "total_results" not in data:
+        # Handle unexpected response structure
+        assistant_response = f"❌ **Unexpected response from server**\n\nReceived: `{data}`\n\nPlease try again or contact support."
     else:
         total = data["total_results"]
         if total == 0:
             assistant_response = "🤔 **No matches found**\n\nTry using different keywords or broader search terms. For example:\n• 'documents' instead of 'reports'\n• 'images' instead of 'photos'"
         else:
-            assistant_response = f" **Found {total} file{'s' if total > 1 else ''}!**\n\n"
+            assistant_response = f"🎉 **Found {total} file{'s' if total > 1 else ''}!**\n\n"
             for file in data["files"]:
                 file_type = file["mimeType"]
                 if "pdf" in file_type:
