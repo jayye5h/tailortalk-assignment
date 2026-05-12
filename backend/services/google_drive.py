@@ -1,15 +1,20 @@
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
 
+
+import json
+import os
+
 SCOPES = ["https://www.googleapis.com/auth/drive.readonly"]
 
-SERVICE_ACCOUNT_FILE = "../credentials/service-account.json"
-
-credentials = service_account.Credentials.from_service_account_file(
-    SERVICE_ACCOUNT_FILE,
-    scopes=SCOPES
+google_credentials = json.loads(
+    os.getenv("GOOGLE_CREDENTIALS")
 )
 
+credentials = service_account.Credentials.from_service_account_info(
+    google_credentials,
+    scopes=SCOPES
+)
 drive_service = build("drive", "v3", credentials=credentials)
 
 
